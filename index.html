@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Uklizeno</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c1:#1a1a2e;--accent1:#7eb8f7;--accent2:#f07878;
+  --a1s:rgba(126,184,247,.15);--a2s:rgba(240,120,120,.15);
+  --surface:rgba(255,255,255,.04);--surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.18);
+  --text:#f0ede8;--muted:rgba(240,237,232,.45);
+  --danger:#f08080;--ds:rgba(240,128,128,.14);
+  --warn:#f0c060;--ws:rgba(240,192,96,.14);
+  --green:#7ec8a0;--gs:rgba(126,200,160,.14);
+  --nav-h:64px;--r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--c1);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;
+  padding-bottom:calc(var(--nav-h)+20px);
+  background-image:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(126,184,247,.09) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 50% at 85% 100%,rgba(240,120,120,.09) 0%,transparent 55%)}
+/* HEADER */
+header{padding:1.1rem 1rem .7rem;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);position:sticky;top:0;
+  background:rgba(26,26,46,.94);backdrop-filter:blur(14px);z-index:40}
+.brand{font-family:'DM Serif Display',serif;font-size:1.55rem;letter-spacing:-.5px;line-height:1}
+.brand em{color:var(--accent1);font-style:italic}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.week-nav{display:flex;align-items:center;gap:6px}
+.week-label{font-size:12px;color:var(--muted);min-width:88px;text-align:center}
+.nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;transition:background .15s}
+.nav-btn:hover{background:var(--surface)}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
+  background:rgba(20,20,38,.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);display:flex;align-items:center;
+  justify-content:space-around;z-index:50;padding:0 4px}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;
+  cursor:pointer;border:none;background:none;color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:9px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;
+  transition:color .15s;position:relative}
+.ni.active{color:var(--accent1)}
+.ni-icon{font-size:18px;line-height:1}
+.nbadge{position:absolute;top:4px;right:calc(50% - 16px);background:var(--danger);
+  color:#fff;font-size:9px;font-weight:700;min-width:15px;height:15px;
+  border-radius:99px;padding:0 3px;display:flex;align-items:center;justify-content:center}
+/* VIEWS */
+.view{display:none;padding:0 1rem 1.5rem}
+.view.active{display:block}
+/* TODAY */
+.today-hdr{padding:1.1rem 0 .85rem}
+.today-date-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.today-title{font-family:'DM Serif Display',serif;font-size:1.75rem;line-height:1.15}
+.today-title em{color:var(--accent1);font-style:italic}
+/* FAIRNESS */
+.fcard{border-radius:var(--r);padding:.9rem 1.1rem;margin-bottom:.75rem;
+  border:1px solid var(--border);background:var(--surface);transition:border-color .3s,background .3s}
+.fcard.warn{border-color:rgba(240,192,96,.4);background:var(--ws)}
+.fcard.danger{border-color:rgba(240,128,128,.4);background:var(--ds)}
+.fcard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.fcard-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.fcard-msg{font-size:12px;font-weight:500}
+.fcard.warn .fcard-msg{color:var(--warn)}
+.fcard.danger .fcard-msg{color:var(--danger)}
+.sbar{display:flex;height:30px;border-radius:99px;overflow:hidden;background:var(--surface2)}
+.sseg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;
+  font-weight:500;transition:width .7s cubic-bezier(.34,1.56,.64,1);min-width:0;
+  overflow:hidden;white-space:nowrap;padding:0 8px}
+.sseg.s1{background:var(--a1s);color:var(--accent1);border-right:1px solid var(--border)}
+.sseg.s2{background:var(--a2s);color:var(--accent2)}
+/* ACTION BTNS */
+.action-row{display:flex;gap:7px;margin-bottom:.85rem}
+.action-btn{flex:1;padding:9px 8px;border-radius:12px;border:1px solid var(--border2);
+  background:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.action-btn:hover{border-color:var(--accent1);color:var(--accent1);background:var(--a1s)}
+/* SECTION TITLES */
+.stitle{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+  margin:1.1rem 0 .5rem;display:flex;align-items:center;gap:7px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+.ov-badge{background:var(--danger);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px}
+/* TASK CARDS */
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:13px;
+  padding:.8rem .95rem;margin-bottom:7px;display:flex;align-items:center;gap:11px;
+  cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+.tc:active{background:var(--surface2)}
+.tc.done{opacity:.42}
+.tc.overdue{border-color:rgba(240,128,128,.35)}
+.tc.alternating{border-left:3px solid var(--accent1)}
+.tc-left{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.tc-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc.done .tc-name{text-decoration:line-through}
+.tc-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pdot.p1{background:var(--accent1)}.pdot.p2{background:var(--accent2)}
+.ov-tag{font-size:10px;color:var(--danger);font-weight:600}
+.alt-tag{font-size:10px;color:var(--accent1);font-weight:500}
+.tc-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  flex-shrink:0;transition:all .2s}
+.tc.p1 .tc-check{border-color:var(--accent1)}
+.tc.p2 .tc-check{border-color:var(--accent2)}
+.tc.done .tc-check{background:rgba(255,255,255,.1)}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--muted)}
+.empty .big{font-size:2.5rem;margin-bottom:.5rem}
+.empty p{font-size:14px;line-height:1.6}
+/* CALENDAR */
+.cal-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -1rem;padding:0 1rem}
+.dheads{display:grid;grid-template-columns:60px repeat(7,1fr);gap:3px;margin-bottom:3px;min-width:480px}
+.dhead{text-align:center;font-size:9px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:3px 0}
+.dhead.tdc{color:var(--accent1)}
+.crows{display:flex;flex-direction:column;gap:3px;min-width:480px}
+.crow{display:grid;grid-template-columns:60px repeat(7,1fr);gap:3px;align-items:start}
+.rlabel{font-size:9px;color:var(--muted);font-weight:500;text-transform:uppercase;
+  letter-spacing:.4px;padding-top:7px;text-align:right;padding-right:6px;line-height:1.3}
+.cell{background:var(--surface);border:1px solid var(--border);border-radius:7px;
+  min-height:40px;padding:3px;display:flex;flex-direction:column;gap:2px;position:relative}
+.cell.tdc{border-color:rgba(126,184,247,.3)}
+.cell.cov{border-color:rgba(240,128,128,.3)}
+.chip{border-radius:4px;padding:2px 5px;font-size:9px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;gap:2px;border:1px solid transparent;
+  transition:opacity .15s;overflow:hidden;white-space:nowrap}
+.chip.p1{background:var(--a1s);color:var(--accent1);border-color:rgba(126,184,247,.2)}
+.chip.p2{background:var(--a2s);color:var(--accent2);border-color:rgba(240,120,120,.2)}
+.chip.done{opacity:.35;text-decoration:line-through}
+.chip.overdue{border-color:rgba(240,128,128,.4)}
+.acb{opacity:0;font-size:13px;color:var(--muted);cursor:pointer;background:none;border:none;
+  line-height:1;align-self:center;margin-left:auto;transition:opacity .15s}
+.cell:hover .acb{opacity:1}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.9rem}
+.scard h3{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:9px}
+.srow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.sbw{flex:1;height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.sb{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.sname{font-size:11px;min-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sval{font-size:11px;color:var(--muted);min-width:18px;text-align:right}
+.crow2{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.crow2:last-child{border-bottom:none}
+.cpills{display:flex;gap:5px}
+.cpill{font-size:9px;padding:2px 6px;border-radius:99px}
+.cpill.p1{background:var(--a1s);color:var(--accent1)}
+.cpill.p2{background:var(--a2s);color:var(--accent2)}
+/* ALTERNATING TASKS */
+.alt-task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:.9rem 1rem;margin-bottom:8px}
+.alt-task-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.alt-task-name{font-size:14px;font-weight:500}
+.alt-task-meta{font-size:11px;color:var(--muted)}
+.alt-turns{display:flex;gap:5px}
+.alt-turn{flex:1;padding:6px 8px;border-radius:8px;border:1px solid var(--border);
+  font-size:11px;text-align:center;font-weight:500}
+.alt-turn.current-p1{background:var(--a1s);border-color:var(--accent1);color:var(--accent1)}
+.alt-turn.current-p2{background:var(--a2s);border-color:var(--accent2);color:var(--accent2)}
+.alt-turn.done-mark{opacity:.4;text-decoration:line-through}
+/* CATS */
+.catcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:.8rem .9rem;display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.caticon{font-size:20px;width:38px;height:38px;border-radius:9px;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.catinfo{flex:1}
+.catnm{font-size:13px;font-weight:500}
+.catct{font-size:11px;color:var(--muted);margin-top:2px}
+.catacts{display:flex;gap:5px}
+.caa{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);cursor:pointer;font-size:12px;display:flex;align-items:center;
+  justify-content:center;transition:all .15s}
+.caa:hover{background:var(--surface2);color:var(--text)}
+.caa.danger:hover{border-color:rgba(255,100,100,.3);color:rgba(255,130,130,.8)}
+.cbb{font-size:9px;color:var(--muted);background:var(--surface2);border-radius:3px;padding:1px 4px;margin-left:4px}
+/* SHOPPING LIST */
+.shop-input-row{display:flex;gap:8px;margin-bottom:1rem;position:sticky;top:0;
+  background:var(--c1);padding:.5rem 0;z-index:5}
+.shop-input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);
+  border-radius:12px;padding:11px 14px;font-size:15px;font-family:'DM Sans',sans-serif;
+  outline:none}
+.shop-input:focus{border-color:var(--accent1)}
+.shop-add-btn{width:44px;height:44px;border-radius:12px;background:var(--accent1);
+  color:#1a1a2e;border:none;font-size:22px;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s}
+.shop-add-btn:hover{opacity:.85}
+.shop-item{display:flex;align-items:center;gap:11px;padding:.75rem .95rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  margin-bottom:6px;cursor:pointer;transition:opacity .15s}
+.shop-item.checked{opacity:.38}
+.shop-item-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;
+  transition:all .2s;background:none}
+.shop-item.checked .shop-item-check{background:var(--green);border-color:var(--green);color:#1a2e24}
+.shop-item-name{flex:1;font-size:15px}
+.shop-item.checked .shop-item-name{text-decoration:line-through;color:var(--muted)}
+.shop-del-btn{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;
+  padding:4px;opacity:0;transition:opacity .15s}
+.shop-item:hover .shop-del-btn{opacity:1}
+.shop-item-who{font-size:10px;padding:2px 7px;border-radius:99px;flex-shrink:0}
+.shop-item-who.p1{background:var(--a1s);color:var(--accent1)}
+.shop-item-who.p2{background:var(--a2s);color:var(--accent2)}
+.shop-actions{display:flex;gap:7px;margin-bottom:1rem}
+.shop-btn{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:12px;cursor:pointer;transition:all .15s}
+.shop-btn:hover{background:var(--surface2);color:var(--text)}
+.shop-sync-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px;background:var(--muted)}
+.shop-sync-dot.online{background:var(--green)}
+/* FAB */
+.fab{position:fixed;bottom:calc(var(--nav-h)+10px);right:1rem;width:48px;height:48px;
+  border-radius:50%;background:var(--accent1);color:#1a1a2e;border:none;font-size:22px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(126,184,247,.4);transition:transform .15s,box-shadow .15s;z-index:45}
+.fab:hover{transform:scale(1.09);box-shadow:0 6px 22px rgba(126,184,247,.55)}
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center;z-index:100;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#1c2040;border:1px solid var(--border);border-radius:22px 22px 0 0;
+  padding:1.4rem 1.2rem 2rem;width:100%;max-width:480px;max-height:92vh;
+  overflow-y:auto;transform:translateY(18px);transition:transform .28s cubic-bezier(.34,1.4,.64,1)}
+.mdrag{width:34px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 1.1rem}
+.overlay.open .modal{transform:translateY(0)}
+.modal h2{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:1.1rem}
+.fg{margin-bottom:.85rem}
+.fg label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px}
+.fg input,.fg select{width:100%;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;
+  font-family:'DM Sans',sans-serif;outline:none;appearance:none}
+.fg input:focus,.fg select:focus{border-color:var(--accent1)}
+.fg select option{background:#1c2040}
+.ptog{display:flex;gap:7px;margin-bottom:6px}
+.ptb{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all .15s}
+.ptb.s1{background:var(--a1s);border-color:var(--accent1);color:var(--accent1)}
+.ptb.s2{background:var(--a2s);border-color:var(--accent2);color:var(--accent2)}
+.brnd{width:100%;padding:8px;border-radius:10px;border:1px dashed var(--border);background:none;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+.brnd:hover{border-color:var(--accent1);color:var(--accent1);background:var(--a1s)}
+.macts{display:flex;gap:7px;margin-top:1.1rem}
+.bpri{flex:1;padding:12px;border-radius:11px;border:none;background:var(--accent1);
+  color:#1a1a2e;font-weight:500;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:opacity .15s}
+.bpri:hover{opacity:.85}
+.bcan{padding:12px 16px;border-radius:11px;border:1px solid var(--border);background:none;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:background .15s}
+.bcan:hover{background:var(--surface2)}
+.bdone{width:100%;padding:12px;border-radius:11px;border:none;
+  background:linear-gradient(135deg,var(--accent1),#5a9fd4);color:#fff;font-weight:500;
+  font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:opacity .15s;margin-bottom:7px}
+.bdone:hover{opacity:.86}
+.bdel{width:100%;padding:9px;border-radius:11px;border:1px solid rgba(255,100,100,.2);background:none;
+  color:rgba(255,130,130,.6);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s}
+.bdel:hover{background:rgba(255,100,100,.08);color:rgba(255,130,130,.9)}
+.detail-info{background:var(--surface);border-radius:10px;padding:11px;margin-bottom:.9rem;
+  font-size:13px;line-height:1.9;color:var(--muted)}
+.detail-info strong{color:var(--text)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}
+.tbtn{padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;
+  text-align:left;transition:all .15s;display:flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:var(--accent1);background:var(--a1s);color:var(--accent1)}
+.epg{display:flex;flex-wrap:wrap;gap:5px}
+.eo{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.eo:hover,.eo.sel{border-color:var(--accent1);background:var(--a1s)}
+.rprev{background:var(--surface);border-radius:11px;padding:.8rem;margin-bottom:.9rem}
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;
+  font-size:12px;border-bottom:1px solid var(--border)}
+.rrow:last-child{border-bottom:none}
+.rarr{color:var(--muted);font-size:10px}
+/* TOGGLE SWITCH */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;margin-bottom:.5rem}
+.toggle-label{font-size:13px;color:var(--text)}
+.toggle{width:40px;height:22px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--accent1)}
+.toggle-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:left .2s}
+.toggle.on .toggle-knob{left:20px}
+
+
+/* MOVE MODE */
+.chip.move-selected{outline:2px solid var(--accent1);outline-offset:1px;opacity:1!important}
+.cell.move-target{border-color:var(--accent1)!important;background:rgba(126,184,247,.12)!important;cursor:pointer}
+.cell.move-target::after{content:'Přesunout sem';font-size:9px;color:var(--accent1);display:block;text-align:center;padding:2px 0;opacity:.8}
+.move-hint{font-size:11px;color:var(--accent1);text-align:center;padding:.4rem;background:rgba(126,184,247,.08);border-radius:8px;margin-bottom:.5rem;display:none}
+.move-hint.active{display:block}
+/* DRAG & DROP */
+.chip{cursor:grab}
+.chip.dragging{opacity:.35;cursor:grabbing;transform:scale(.95)}
+.cell.drag-over{border-color:var(--accent1)!important;background:var(--a1s)!important}
+.cell.drag-over::after{content:'+ přetáhnout sem';font-size:9px;color:var(--accent1);
+  display:flex;align-items:center;justify-content:center;padding:4px;opacity:.8}
+/* touch drag ghost */
+.drag-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.85;
+  background:#1c2040;border:1px solid var(--accent1);border-radius:6px;
+  padding:4px 8px;font-size:11px;font-weight:500;color:var(--accent1);
+  white-space:nowrap;transform:translate(-50%,-50%);transition:none}
+
+.day-pick-btn{flex:1;padding:7px 2px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center;min-width:0}
+.day-pick-btn:hover{border-color:var(--border2);color:var(--text)}
+.day-pick-btn.active{background:var(--a1s);border-color:var(--accent1);color:var(--accent1)}
+@media(min-width:600px){
+  .overlay{align-items:center}
+  .modal{border-radius:20px;margin:1rem}
+  .view{padding:0 1.5rem 2rem}
+  header{padding:1.4rem 1.5rem .85rem}
+}
+</style>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="brand">Ukli<em>zeno</em></div>
+  <div class="hdr-right">
+    <button id="undo-btn" onclick="undo()" style="display:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px 11px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer">↩ Zpět</button>
+    <span id="sync-indicator" style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px">
+      <span id="sync-dot-main" style="width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block"></span>
+      <span id="sync-label-main"></span>
+    </span>
+    <div id="week-nav" style="display:none">
+      <div class="week-nav">
+        <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+        <span class="week-label" id="week-label"></span>
+        <button class="nav-btn" onclick="changeWeek(1)">›</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TODAY -->
+<div class="view active" id="view-today">
+  <div class="today-hdr">
+    <div class="today-date-lbl" id="today-date-lbl"></div>
+    <div class="today-title" id="today-title"></div>
+  </div>
+  <div id="fcard" class="fcard">
+    <div class="fcard-top">
+      <span class="fcard-label">Spravedlnost</span>
+      <span class="fcard-msg" id="fmsg"></span>
+    </div>
+    <div class="sbar">
+      <div class="sseg s1" id="seg1"></div>
+      <div class="sseg s2" id="seg2"></div>
+    </div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn" onclick="openReshuffle()">🎲 Přelosovat týden</button>
+    <button class="action-btn" onclick="exportICS()">📅 Export .ics</button>
+  </div>
+  <div id="today-content"></div>
+</div>
+
+<!-- CALENDAR -->
+<div class="view" id="view-calendar">
+  <div style="padding:.7rem 0 .5rem;display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:11px;color:var(--muted)">Přejeď doleva/doprava pro změnu týdne</span>
+    <button id="cancel-move-btn" style="display:none;font-size:11px;color:var(--danger);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="cancelMoveMode()">✕ Zrušit přesun</button>
+  </div>
+  <div class="move-hint" id="move-hint">Klikni na den, kam chceš úkol přesunout</div>
+  <div class="cal-scroll" id="cal-scroll-wrap">
+    <div class="dheads" id="dheads"></div>
+    <div class="crows" id="crows"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="view" id="view-stats">
+  <div style="padding:.7rem 0 .5rem">
+    <div class="stats-grid">
+      <div class="scard">
+        <h3>Celkové skóre</h3>
+        <div class="srow"><span class="sname" id="sn1"></span><div class="sbw"><div class="sb" id="sb1" style="background:var(--accent1)"></div></div><span class="sval" id="sv1">0</span></div>
+        <div class="srow"><span class="sname" id="sn2"></span><div class="sbw"><div class="sb" id="sb2" style="background:var(--accent2)"></div></div><span class="sval" id="sv2">0</span></div>
+      </div>
+      <div class="scard">
+        <h3>Tento týden</h3>
+        <div class="srow"><span class="sname" id="snw1"></span><div class="sbw"><div class="sb" id="sbw1" style="background:var(--accent1)"></div></div><span class="sval" id="svw1">0</span></div>
+        <div class="srow"><span class="sname" id="snw2"></span><div class="sbw"><div class="sb" id="sbw2" style="background:var(--accent2)"></div></div><span class="sval" id="svw2">0</span></div>
+      </div>
+    </div>
+    <div class="scard" style="margin-bottom:12px"><h3>Celkem splněno</h3>
+      <div style="display:flex;gap:12px;margin-top:4px">
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--accent1)" id="stat-total1">0</div>
+          <div style="font-size:11px;color:var(--muted)" id="stat-name-total1"></div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--accent2)" id="stat-total2">0</div>
+          <div style="font-size:11px;color:var(--muted)" id="stat-name-total2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="scard"><h3>Střídané úkoly — na řadě</h3><div id="alt-tasks-stat"></div></div>
+    <div class="scard" style="margin-top:12px"><h3>Podle kategorie</h3><div id="cat-breakdown"></div></div>
+  </div>
+</div>
+
+<!-- SHOPPING LIST -->
+<div class="view" id="view-shop">
+  <div style="padding:.7rem 0 .3rem;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-family:'DM Serif Display',serif;font-size:1.3rem">Nákupní seznam</div>
+    <div style="font-size:11px;color:var(--muted)"><span class="shop-sync-dot" id="sync-dot"></span><span id="sync-label">načítám…</span></div>
+  </div>
+  <div class="shop-actions">
+    <button class="shop-btn" onclick="clearChecked()">🗑 Smazat odškrtnuté</button>
+    <button class="shop-btn" onclick="clearAll()">🗑 Vyprázdnit vše</button>
+  </div>
+  <div class="shop-input-row">
+    <input class="shop-input" id="shop-input" type="text" placeholder="Přidat položku…" onkeydown="if(event.key==='Enter')addShopItem()"/>
+    <button class="shop-add-btn" onclick="addShopItem()">+</button>
+  </div>
+  <div id="shop-list"></div>
+</div>
+
+<!-- CATS -->
+<div class="view" id="view-cats">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0 .6rem">
+    <span style="font-size:12px;color:var(--muted)">Správa kategorií</span>
+    <button class="bpri" style="flex:none;padding:7px 13px;font-size:12px" onclick="openNewCatModal()">+ Nová</button>
+  </div>
+  <div id="cats-list"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="ni active" id="nav-today" onclick="switchView('today',this)">
+    <span class="ni-icon">☀️</span>Dnes
+    <span class="nbadge" id="ov-badge" style="display:none">!</span>
+  </button>
+  <button class="ni" id="nav-calendar" onclick="switchView('calendar',this)">
+    <span class="ni-icon">📅</span>Týden
+  </button>
+  <button class="ni" id="nav-stats" onclick="switchView('stats',this)">
+    <span class="ni-icon">📊</span>Skóre
+  </button>
+  <button class="ni" id="nav-shop" onclick="switchView('shop',this)">
+    <span class="ni-icon">🛒</span>Nákup
+    <span class="nbadge" id="shop-badge" style="display:none">!</span>
+  </button>
+  <button class="ni" id="nav-cats" onclick="switchView('cats',this)">
+    <span class="ni-icon">⚙️</span>Více
+  </button>
+</nav>
+
+<button class="fab" id="main-fab" onclick="openAddModal()">+</button>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="add-overlay" onclick="closeOnOverlay(event,'add-overlay')">
+  <div class="modal">
+    <div class="mdrag"></div>
+    <h2>Nový úkol</h2>
+    <div class="fg">
+      <label>Rychlé šablony</label>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+    <div class="fg"><label>Název</label><input type="text" id="task-name" placeholder="např. Vysát obýváček"/></div>
+    <div class="fg"><label>Kategorie</label><select id="task-cat"></select></div>
+    <div class="fg"><label>Opakování</label>
+      <select id="task-freq">
+        <option value="none">Jednorázově</option>
+        <option value="daily">Denně</option>
+        <option value="altday">Ob den (každý 2. den)</option>
+        <option value="weekly">Týdně</option>
+        <option value="biweekly">Každé 2 týdny</option>
+        <option value="monthly">Měsíčně</option>
+      </select>
+    </div>
+    <div class="fg"><label>Den v týdnu</label><select id="task-day"></select></div>
+    <div class="fg">
+      <div class="toggle-row">
+        <span class="toggle-label">🔄 Střídat se (kdo splní, druhý příště)</span>
+        <div class="toggle" id="alt-toggle" onclick="toggleAlt()"><div class="toggle-knob"></div></div>
+      </div>
+    </div>
+    <div id="person-section" class="fg">
+      <label>Přiřadit</label>
+      <div class="ptog">
+        <button class="ptb" id="pt-p1" onclick="selPerson('p1')"></button>
+        <button class="ptb" id="pt-p2" onclick="selPerson('p2')"></button>
+      </div>
+      <button class="brnd" onclick="selPerson('random')">🎲 Losovat náhodně</button>
+    </div>
+    <div class="macts">
+      <button class="bcan" onclick="closeModal('add-overlay')">Zrušit</button>
+      <button class="bpri" onclick="addTask()">Přidat</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detail-overlay" onclick="closeOnOverlay(event,'detail-overlay')">
+  <div class="modal">
+    <div class="mdrag"></div>
+    <h2 id="detail-title"></h2>
+    <div class="detail-info" id="detail-info"></div>
+    <!-- DAY PICKER -->
+    <div id="detail-day-section" style="margin-bottom:.85rem">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Změnit den</div>
+      <div id="detail-day-picker" style="display:flex;gap:5px"></div>
+    </div>
+    <div id="detail-override-section" style="display:none;margin-bottom:10px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Kdo to udělal?</div>
+      <div style="display:flex;gap:7px">
+        <button id="override-p1-btn" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s" onclick="selectDoer('p1')"></button>
+        <button id="override-p2-btn" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s" onclick="selectDoer('p2')"></button>
+      </div>
+    </div>
+    <button class="bdone" id="detail-done-btn" onclick="toggleDone()"></button>
+    <div id="delete-confirm" style="display:none;background:var(--ds);border:1px solid rgba(240,128,128,.3);border-radius:11px;padding:.75rem;margin-bottom:7px">
+      <p id="delete-confirm-label" style="font-size:13px;color:var(--danger);margin-bottom:.6rem"></p>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button id="del-this-btn" style="width:100%;padding:9px;border-radius:10px;border:none;background:var(--danger);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer" onclick="confirmDeleteOccurrence()"></button>
+        <button id="del-all-btn" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(240,128,128,.4);background:none;color:var(--danger);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer" onclick="confirmDeleteAll()"></button>
+        <button class="bcan" style="width:100%;padding:8px" onclick="document.getElementById('delete-confirm').style.display='none'">Zrušit</button>
+      </div>
+    </div>
+    <button class="bdel" onclick="showDeleteConfirm()">Smazat úkol</button>
+    <div style="margin-top:7px"><button class="bcan" style="width:100%" onclick="closeModal('detail-overlay')">Zavřít</button></div>
+  </div>
+</div>
+
+<!-- RESHUFFLE -->
+<div class="overlay" id="reshuffle-overlay" onclick="closeOnOverlay(event,'reshuffle-overlay')">
+  <div class="modal">
+    <div class="mdrag"></div>
+    <h2>🎲 Přelosovat týden</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:.9rem">Náhodně přehodím nesplněné opakující se úkoly. Střídané úkoly zůstanou.</p>
+    <div class="rprev" id="rprev"></div>
+    <div class="macts">
+      <button class="bcan" onclick="closeModal('reshuffle-overlay')">Zrušit</button>
+      <button class="bpri" onclick="confirmReshuffle()">Přelosovat</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="overlay open" id="setup-overlay">
+  <div class="modal">
+    <div class="mdrag"></div>
+    <h2>Vítejte! 🏠</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1.1rem">Jak se jmenuješ ty a tvoje přítelkyně?</p>
+    <div class="fg"><label>Tvoje jméno</label><input type="text" id="setup-p1" placeholder="např. Tomáš"/></div>
+    <div class="fg"><label>Jméno přítelkyně</label><input type="text" id="setup-p2" placeholder="např. Tereza"/></div>
+    <div class="macts"><button class="bpri" onclick="setupNames()">Začít</button></div>
+  </div>
+</div>
+
+<!-- NEW CAT -->
+<div class="overlay" id="newcat-overlay" onclick="closeOnOverlay(event,'newcat-overlay')">
+  <div class="modal">
+    <div class="mdrag"></div>
+    <h2>Nová kategorie</h2>
+    <div class="fg"><label>Název</label><input type="text" id="newcat-name" placeholder="např. Zahrada" maxlength="24"/></div>
+    <div class="fg">
+      <label>Emoji</label>
+      <div class="epg" id="epick"></div>
+      <input type="text" id="newcat-emoji-custom" placeholder="nebo vlastní emoji" maxlength="2" style="margin-top:7px"/>
+    </div>
+    <div class="macts">
+      <button class="bcan" onclick="closeModal('newcat-overlay')">Zrušit</button>
+      <button class="bpri" onclick="saveNewCat()">Vytvořit</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CAT -->
+<div class="overlay" id="editcat-overlay" onclick="closeOnOverlay(event,'editcat-overlay')">
+  <div class="modal">
+    <div class="mdrag"></div>
+    <h2>Upravit kategorii</h2>
+    <div class="fg"><label>Název</label><input type="text" id="editcat-name" maxlength="24"/></div>
+    <div class="fg">
+      <label>Emoji</label>
+      <div class="epg" id="epick2"></div>
+      <input type="text" id="editcat-emoji-custom" placeholder="nebo vlastní emoji" maxlength="2" style="margin-top:7px"/>
+    </div>
+    <div class="macts">
+      <button class="bcan" onclick="closeModal('editcat-overlay')">Zrušit</button>
+      <button class="bpri" onclick="saveEditCat()">Uložit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── FIREBASE ─────────────────────────────────────────────────────
+const firebaseConfig={
+  apiKey:"AIzaSyBtj-Wtu4_nl2vg02wFjZX522OTNQhmJPA",
+  authDomain:"uklizeno-4d7c7.firebaseapp.com",
+  projectId:"uklizeno-4d7c7",
+  storageBucket:"uklizeno-4d7c7.firebasestorage.app",
+  messagingSenderId:"252930552775",
+  appId:"1:252930552775:web:27b62444b0671acf3edfe2"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const DOC=db.collection('households').doc('home');
+const SHOP_DOC=db.collection('households').doc('shopping');
+
+// ── CONSTANTS ────────────────────────────────────────────────────
+const DAYS=['Po','Út','St','Čt','Pá','So','Ne'];
+const MONTHS=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+const FREQ_LABELS={none:'Jednorázově',daily:'Denně',altday:'Ob den',weekly:'Týdně',biweekly:'Každé 2 týdny',monthly:'Měsíčně'};
+const DEFAULT_CATS=[
+  {id:'uklid',name:'Úklid',emoji:'🧹',builtin:true},
+  {id:'vareni',name:'Vaření',emoji:'🍳',builtin:true},
+  {id:'nakup',name:'Nákup',emoji:'🛒',builtin:true},
+  {id:'pradlo',name:'Prádlo',emoji:'👕',builtin:true},
+  {id:'ostatni',name:'Ostatní',emoji:'📦',builtin:true},
+];
+const TEMPLATES=[
+  {name:'Vysát',cat:'uklid',e:'🧹'},{name:'Vytřít podlahu',cat:'uklid',e:'🧹'},
+  {name:'Uklidit koupelnu',cat:'uklid',e:'🧹'},{name:'Umýt nádobí',cat:'uklid',e:'🧹'},
+  {name:'Uvařit oběd',cat:'vareni',e:'🍳'},{name:'Uvařit večeři',cat:'vareni',e:'🍳'},
+  {name:'Nakoupit',cat:'nakup',e:'🛒'},{name:'Vyprat',cat:'pradlo',e:'👕'},
+  {name:'Věšení prádla',cat:'pradlo',e:'👕'},{name:'Vynést odpadky',cat:'ostatni',e:'🗑️'},
+  {name:'Obědy do práce',cat:'vareni',e:'🍱'},{name:'Zalít květiny',cat:'ostatni',e:'🪴'},
+];
+const EMOJIS=['🧹','🍳','🛒','👕','📦','🌿','🐾','🔧','💊','🚗','🗑️','🛁','💡','📚','🏋️','🎨','🌱','🧺','🪴','🍕'];
+
+// ── STATE ────────────────────────────────────────────────────────
+let state=JSON.parse(localStorage.getItem('doma-v3')||'null')||{
+  p1:'Já',p2:'Ona',tasks:[],cats:DEFAULT_CATS,weekOffset:0
+};
+if(!state.cats)state.cats=DEFAULT_CATS;
+// migrate
+state.tasks.forEach(t=>{
+  if(!state.cats.find(c=>c.id===t.cat)){
+    const bn=state.cats.find(c=>c.name===t.cat);
+    t.cat=bn?bn.id:'ostatni';
+  }
+  if(!t.altTurn)t.altTurn=t.person||'p1'; // whose turn it currently is
+});
+
+let weekOffset=state.weekOffset||0;
+let selPers=null,detailId=null,detailDate=null,selectedDoer=null,addDayOvr=null,reshMap={},selEmoji=null,editCatId=null,curView='today';
+let altMode=false; // toggle in add modal
+
+// Shopping list — shared via persistent storage
+let shopItems=[]; // {id,name,checked,addedBy,ts}
+let shopSyncing=false;
+
+function setSyncDot(status){
+  const dot=document.getElementById('sync-dot-main');
+  const lbl=document.getElementById('sync-label-main');
+  if(!dot)return;
+  if(status==='ok'){dot.style.background='var(--green)';if(lbl)lbl.textContent='sync';}
+  else if(status==='saving'){dot.style.background='var(--warn)';if(lbl)lbl.textContent='ukládám…';}
+  else{dot.style.background='var(--danger)';if(lbl)lbl.textContent='offline';}
+}
+let _saveTimer=null;
+const save=()=>{
+  state.weekOffset=weekOffset;
+  localStorage.setItem('doma-v3',JSON.stringify(state));
+  // debounce Firestore writes (300ms) to batch rapid changes
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>{
+    setSyncDot('saving');
+    DOC.set(state)
+      .then(()=>setSyncDot('ok'))
+      .catch(()=>setSyncDot('error'));
+  },300);
+};
+const getCats=()=>state.cats;
+const getCatById=id=>state.cats.find(c=>c.id===id);
+const emoji=id=>{const c=getCatById(id);return c?c.emoji:'📦';};
+const catName=id=>{const c=getCatById(id);return c?c.name:id;};
+
+// ── DATE HELPERS ─────────────────────────────────────────────────
+function getWeekStart(off){
+  const now=new Date(),d=now.getDay(),diff=d===0?-6:1-d,mon=new Date(now);
+  mon.setDate(now.getDate()+diff+off*7);mon.setHours(0,0,0,0);return mon;
+}
+function getWeekDates(off){
+  const mon=getWeekStart(off);
+  return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+const isToday=d=>{const t=new Date();return d.getDate()===t.getDate()&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear();};
+function todayIdx(){const d=new Date().getDay();return d===0?6:d-1;}
+function weekLabel(off){
+  if(off===0)return'Tento týden';if(off===-1)return'Minulý týden';if(off===1)return'Příští týden';
+  const dd=getWeekDates(off),fmt=d=>d.getDate()+'.'+(d.getMonth()+1)+'.';return fmt(dd[0])+'–'+fmt(dd[6]);
+}
+
+// ── FREQUENCY LOGIC ──────────────────────────────────────────────
+function dateKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function taskInWeek(t,off){
+  if(t.freq==='none')return t.weekOffset===off;
+  if(t.freq==='daily'||t.freq==='weekly')return true;
+  if(t.freq==='altday')return true; // shown every week, appears on its days
+  if(t.freq==='biweekly')return off%2===(t.weekOffset||0)%2;
+  if(t.freq==='monthly')return true; // show every week, only on its specific day-of-month
+  return false;
+}
+// For altday: task appears every 2 days. We track startDate to determine which days.
+// For monthly: appears once a month on a fixed day-of-month (stored in t.monthDay)
+function taskOnDate(t, date) {
+  const dayIdx = date.getDay()===0?6:date.getDay()-1;
+  const dk = dateKey(date);
+  // Check if this date is a skip (task moved away from this date)
+  if(t.dateSkips && t.dateSkips.includes(dk)) return false;
+  // Check if this date is an override target (task moved TO this date)
+  if(t.dateOverrides && t.dateOverrides[dk]!==undefined) return true;
+  // Normal schedule
+  if(t.freq==='none'||t.freq==='weekly'||t.freq==='biweekly') {
+    return t.dayOfWeek===dayIdx;
+  }
+  if(t.freq==='daily') return true;
+  if(t.freq==='altday') {
+    if(!t.startDate) return t.dayOfWeek===dayIdx;
+    const start=new Date(t.startDate+'T12:00:00');
+    const diffDays=Math.round((date-start)/(86400000));
+    return diffDays>=0 && diffDays%2===0;
+  }
+  if(t.freq==='monthly') {
+    return date.getDate()===(t.monthDay||1);
+  }
+  return false;
+}
+function getCell(dayIdx,off){
+  const dates=getWeekDates(off);
+  const date=dates[dayIdx];
+  return state.tasks.filter(t=>taskInWeek(t,off)&&taskOnDate(t,date));
+}
+
+function isDone(t,off,date){
+  // altday and monthly always track per-date
+  if(t.freq==='altday'||t.freq==='monthly'){
+    if(!date)return false;
+    return !!(t.doneDates&&t.doneDates.includes(dateKey(date)));
+  }
+  // alternating weekly/biweekly tasks: track per-date or per-week-key
+  if(t.alternating&&t.doneDates&&t.doneDates.length){
+    if(date)return t.doneDates.includes(dateKey(date));
+    return t.doneDates.includes('week:'+off);
+  }
+  if(!t.done)return false;
+  if(t.freq==='none')return true;
+  return t.doneWeek===off;
+}
+function isOverdue(t){
+  const dates0=getWeekDates(weekOffset);
+  // check if done on any of its dates this week
+  let doneThisWeek=false;
+  for(let i=0;i<7;i++){if(taskOnDate(t,dates0[i])&&isDone(t,weekOffset,dates0[i])){doneThisWeek=true;break;}}
+  if(doneThisWeek)return false;
+  if(!taskInWeek(t,weekOffset))return false;
+  if(weekOffset!==0)return false;
+  const today=todayIdx(),dates=getWeekDates(0);
+  // check if any day before today had this task
+  for(let i=0;i<today;i++){
+    if(taskOnDate(t,dates[i]))return true;
+  }
+  return false;
+}
+
+// ── ALTERNATING LOGIC ────────────────────────────────────────────
+// When someone completes an alternating task, the turn flips to the other person
+// Returns who is "in deficit" = has fewer total completions
+function whoIsInDeficit(){
+  const all=state.tasks;
+  const c1=all.reduce((n,t)=>{
+    if(!t.doneHistory)return n+(t.done&&t.person==='p1'?1:0);
+    return n+Object.values(t.doneHistory).filter(p=>p==='p1').length;
+  },0);
+  const c2=all.reduce((n,t)=>{
+    if(!t.doneHistory)return n+(t.done&&t.person==='p2'?1:0);
+    return n+Object.values(t.doneHistory).filter(p=>p==='p2').length;
+  },0);
+  return c1<=c2?'p1':'p2';
+}
+
+function completeAltTask(t,date,doneBy){
+  if(!t.doneDates)t.doneDates=[];
+  if(!t.doneHistory)t.doneHistory={};
+  const k=date?dateKey(date):('week:'+weekOffset);
+  if(!t.doneDates.includes(k))t.doneDates.push(k);
+  // record who actually did it
+  const actualDoer=doneBy||t.altTurn;
+  t.doneHistory[k]=actualDoer;
+  // legacy fields for non-date freqs
+  if(t.freq!=='altday'&&t.freq!=='monthly'){t.done=true;t.doneWeek=weekOffset;}
+  // next turn: whoever is in deficit (considering actual completions)
+  t.altTurn=whoIsInDeficit();
+  t.person=t.altTurn;
+  save();
+}
+function uncompleteAltTask(t,date){
+  const k=date?dateKey(date):('week:'+weekOffset);
+  if(t.doneDates)t.doneDates=t.doneDates.filter(d=>d!==k);
+  if(t.doneHistory)delete t.doneHistory[k];
+  if(t.freq!=='altday'&&t.freq!=='monthly'){t.done=false;t.doneWeek=null;}
+  t.altTurn=whoIsInDeficit();
+  t.person=t.altTurn;
+  save();
+}
+
+// ── NAMES ────────────────────────────────────────────────────────
+function updateNames(){
+  const m={'sn1':state.p1,'sn2':state.p2,'snw1':state.p1,'snw2':state.p2,
+    'stat-name-total1':state.p1,'stat-name-total2':state.p2};
+  Object.entries(m).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
+  document.getElementById('pt-p1').textContent='👤 '+state.p1;
+  document.getElementById('pt-p2').textContent='👤 '+state.p2;
+}
+function setupNames(){
+  const v1=document.getElementById('setup-p1').value.trim();
+  const v2=document.getElementById('setup-p2').value.trim();
+  if(!v1||!v2)return;
+  state.p1=v1;state.p2=v2;save();updateNames();closeModal('setup-overlay');
+  addDefaultTasks();render();
+}
+
+// ── DEFAULT TASKS (the ones requested) ──────────────────────────
+function addDefaultTasks(){
+  const today=new Date();
+  const startDate=localDateStr(today);
+  const tasks=[
+    // Uklidit koupelnu — monthly, alternating
+    {name:'Uklidit koupelnu',cat:'uklid',freq:'monthly',monthDay:1,dayOfWeek:0,alternating:true,altTurn:'p1',person:'p1'},
+    // Vysát — ob den, alternating
+    {name:'Vysát',cat:'uklid',freq:'altday',dayOfWeek:0,alternating:true,altTurn:'p1',person:'p1',startDate},
+    // Vytřít — týdně, alternating
+    {name:'Vytřít',cat:'uklid',freq:'weekly',dayOfWeek:2,alternating:true,altTurn:'p2',person:'p2'},
+    // Uvařit na 2 obědy do práce — ob 2 dny = altday, alternating
+    {name:'Obědy do práce',cat:'vareni',freq:'altday',dayOfWeek:0,alternating:true,altTurn:'p1',person:'p1',startDate},
+    // Vyčistit vysavač — monthly, alternating
+    {name:'Vyčistit vysavač',cat:'uklid',freq:'monthly',monthDay:15,dayOfWeek:0,alternating:true,altTurn:'p2',person:'p2'},
+    // Vyprat — týdně, alternating
+    {name:'Vyprat',cat:'pradlo',freq:'weekly',dayOfWeek:5,alternating:true,altTurn:'p1',person:'p1'},
+  ];
+  tasks.forEach(t=>state.tasks.push({
+    ...t,id:Date.now()+''+Math.random(),weekOffset:0,done:false,doneWeek:null
+  }));
+  save();
+}
+
+// ── VOCATIVE (oslovení) ──────────────────────────────────────────
+function vocative(name){
+  if(!name)return name;
+  const n=name.trim();
+  const low=n.toLowerCase();
+  // known names
+  const map={
+    'tomáš':'Tomáši','lukáš':'Lukáši','ondřej':'Ondřeji','matěj':'Matěji',
+    'jakub':'Jakube','jan':'Jane','martin':'Martine','petr':'Petře',
+    'david':'Davide','pavel':'Pavle','jiří':'Jiří','milan':'Milane',
+    'michal':'Michale','radek':'Radku','marek':'Marku','adam':'Adame',
+    'filip':'Filipe','josef':'Josefe','stanislav':'Stanislave','roman':'Romane',
+    'eliška':'Elišk\u006f','tereza':'Terezo','jana':'Jano','petra':'Petro',
+    'monika':'Moniko','lucie':'Lucie','markéta':'Markéto','veronika':'Veroniko',
+    'kateřina':'Kateřino','lenka':'Lenko','martina':'Martino','alice':'Alice',
+    'anna':'Anno','eva':'Evo','hana':'Hano','zuzana':'Zuzano','marie':'Marie',
+    'barbora':'Barbaro','simona':'Simono','klára':'Kláro','nikola':'Nikolo',
+  };
+  if(map[low])return map[low];
+  // auto rules for unknown names
+  // feminine: ends in -a → -o, ends in -e → stays
+  if(n.endsWith('a')||n.endsWith('á'))return n.slice(0,-1)+'o';
+  if(n.endsWith('e')||n.endsWith('é'))return n;
+  // masculine: ends in -š → -ši, -č → -či, -ž → -ži, -c → -ci
+  if(n.endsWith('š'))return n+'i';
+  if(n.endsWith('č'))return n+'i';
+  if(n.endsWith('ž'))return n+'i';
+  if(n.endsWith('c'))return n.slice(0,-1)+'ci';
+  // ends in consonant → -e
+  const vowels='aáeéiíoóuúůyýAÁEÉIÍOÓUÚŮYÝ';
+  if(!vowels.includes(n[n.length-1]))return n+'e';
+  return n;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────
+function render(){
+  updateNames();
+  document.getElementById('week-label').textContent=weekLabel(weekOffset);
+  renderToday();
+  if(curView==='calendar')renderCalendar();
+  if(curView==='stats')renderStats();
+  if(curView==='cats')renderCats();
+  renderOvBadge();
+}
+
+// ── TODAY ────────────────────────────────────────────────────────
+function renderToday(){
+  const now=new Date(),di=todayIdx();
+  document.getElementById('today-date-lbl').textContent=DAYS[di]+', '+now.getDate()+'. '+MONTHS[now.getMonth()]+' '+now.getFullYear();
+  const h=now.getHours();
+  const greet=h<12?'Dobré ráno':h<18?'Dobré odpoledne':'Dobrý večer';
+  document.getElementById('today-title').innerHTML=`${greet},<br><em>${vocative(state.p1)} & ${vocative(state.p2)}</em>`;
+  renderFairness();
+  const todayTasks=getCell(di,weekOffset);
+  const todayDate=getWeekDates(weekOffset)[di];
+  const overdue=state.tasks.filter(t=>isOverdue(t));
+  const pending=todayTasks.filter(t=>!isDone(t,weekOffset,todayDate));
+  const done=todayTasks.filter(t=>isDone(t,weekOffset,todayDate));
+  let html='';
+  if(overdue.length){
+    html+=`<div class="stitle">Přeskočeno <span class="ov-badge">${overdue.length}</span></div>`;
+    html+=overdue.map(t=>tcHTML(t,true,todayDate)).join('');
+  }
+  if(pending.length){
+    html+=`<div class="stitle">Na dnes</div>`;
+    html+=pending.map(t=>tcHTML(t,false,todayDate)).join('');
+  } else if(!overdue.length&&!done.length){
+    html+=`<div class="empty"><div class="big">🎉</div><p>Dnes nic neplánováno.<br>Užij si volný čas!</p></div>`;
+  }
+  if(done.length){
+    html+=`<div class="stitle">Splněno</div>`;
+    html+=done.map(t=>tcHTML(t,false,todayDate)).join('');
+  }
+  document.getElementById('today-content').innerHTML=html;
+}
+
+function tcHTML(t,ov,date){
+  const done=isDone(t,weekOffset,date);
+  const curPerson=t.alternating?t.altTurn:t.person;
+  const pn=curPerson==='p1'?state.p1:state.p2;
+  const altTag=t.alternating?`<span class="alt-tag">🔄 na řadě: ${pn}</span>`:'';
+  const _dts=date?date.getTime():0;
+  return `<div class="tc ${curPerson}${done?' done':''}${ov?' overdue':''}${t.alternating?' alternating':''}" onclick="openDetail('${t.id}',${_dts}?new Date(${_dts}):null)">
+    <div class="tc-left">
+      <div class="tc-name">${emoji(t.cat)} ${t.name}</div>
+      <div class="tc-meta">
+        <span class="pdot ${curPerson}"></span>${pn}
+        <span>·</span>${FREQ_LABELS[t.freq]||'?'}
+        ${t.alternating?'<span>·</span>'+altTag:''}
+        ${ov?`<span class="ov-tag">· byl ${DAYS[t.dayOfWeek]}</span>`:''}
+      </div>
+    </div>
+    <div class="tc-check">${done?'✓':''}</div>
+  </div>`;
+}
+
+function renderFairness(){
+  const all=state.tasks.filter(t=>t.done);
+  const s1=all.filter(t=>t.person==='p1').length;
+  const s2=all.filter(t=>t.person==='p2').length;
+  const tot=s1+s2||1;
+  const r1=Math.round(s1/tot*100),r2=100-r1;
+  const card=document.getElementById('fcard'),msg=document.getElementById('fmsg');
+  const seg1=document.getElementById('seg1'),seg2=document.getElementById('seg2');
+  seg1.style.width=r1+'%';seg2.style.width=r2+'%';
+  seg1.textContent=r1>15?`${state.p1} ${s1}`:'';
+  seg2.textContent=r2>15?`${state.p2} ${s2}`:'';
+  const diff=Math.abs(r1-r2);
+  card.className='fcard';
+  if(diff<15)msg.textContent='⚖️ Vyrovnané';
+  else if(diff<30){msg.textContent='⚠️ Trochu nevyrovnané';card.classList.add('warn');}
+  else{const more=r1>r2?state.p1:state.p2;msg.textContent=`🔥 ${more} dělá víc!`;card.classList.add('danger');}
+}
+
+function renderOvBadge(){
+  const n=state.tasks.filter(t=>isOverdue(t)).length;
+  const b=document.getElementById('ov-badge');
+  b.style.display=n?'flex':'none';b.textContent=n>9?'9+':n;
+}
+
+// ── CALENDAR ─────────────────────────────────────────────────────
+function renderCalendar(){
+  const dates=getWeekDates(weekOffset);
+  document.getElementById('dheads').innerHTML='<div></div>'+dates.map((d,i)=>
+    `<div class="dhead${isToday(d)?' tdc':''}">${DAYS[i]}<br><span style="font-size:12px;font-weight:400;color:${isToday(d)?'var(--accent1)':'var(--text)'}">${d.getDate()}</span></div>`
+  ).join('');
+  const aCats=getCats().filter(cat=>dates.some(d=>state.tasks.filter(t=>t.cat===cat.id&&taskInWeek(t,weekOffset)&&taskOnDate(t,d)).length>0));
+  if(!aCats.length){
+    document.getElementById('crows').innerHTML=`<div style="text-align:center;padding:2.5rem;color:var(--muted);font-size:13px">Žádné úkoly.<br>Přidej pomocí +</div>`;
+    return;
+  }
+  document.getElementById('crows').innerHTML=aCats.map(cat=>{
+    const cells=dates.map((d,i)=>{
+      const tasks=state.tasks.filter(t=>t.cat===cat.id&&taskInWeek(t,weekOffset)&&taskOnDate(t,d));
+      const tod=isToday(d),hasOv=tasks.some(t=>isOverdue(t));
+      const chips=tasks.map(t=>{
+        const done=isDone(t,weekOffset,d),ov=isOverdue(t);
+        const cp=t.alternating?t.altTurn:t.person;
+        return `<div class="chip ${cp}${done?' done':''}${ov?' overdue':''}" data-tid="${t.id}" data-ts="${d.getTime()}">${done?'✓':'·'} ${t.name}${t.alternating?' 🔄':''}</div>`;
+      }).join('');
+      return `<div class="cell${tod?' tdc':''}${hasOv?' cov':''}" data-day="${i}">${chips}<button class="acb">+</button></div>`;
+    }).join('');
+    return `<div class="crow"><div class="rlabel">${cat.emoji}<br>${cat.name}</div>${cells}</div>`;
+  }).join('');
+
+  // Wire up chip clicks and add-buttons
+  document.querySelectorAll('#crows .chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      openDetail(chip.dataset.tid, new Date(parseInt(chip.dataset.ts)));
+    });
+  });
+  document.querySelectorAll('#crows .acb').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      openAddModalDay(parseInt(btn.closest('.cell').dataset.day));
+    });
+  });
+}
+
+function localDateStr(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function moveTaskToDay(id,newDayIdx,fromDate){
+  const t=state.tasks.find(x=>x.id===id);
+  if(!t)return;
+  const dates=getWeekDates(weekOffset);
+  const newDate=dates[newDayIdx];
+  const newDk=dateKey(newDate);
+
+  if(t.freq==='none'){
+    // one-off task: just change the day
+    t.dayOfWeek=newDayIdx;
+    save();renderCalendar();
+    return;
+  }
+
+  // Recurring task: add a per-date override so only THIS occurrence moves
+  // 1. Record the original date as a skip
+  if(fromDate){
+    if(!t.dateSkips)t.dateSkips=[];
+    const fromDk=dateKey(fromDate);
+    if(!t.dateSkips.includes(fromDk))t.dateSkips.push(fromDk);
+  }
+  // 2. Record the new date as an override
+  if(!t.dateOverrides)t.dateOverrides={};
+  t.dateOverrides[newDk]=newDayIdx;
+
+  save();renderCalendar();
+}
+// ── STATS ────────────────────────────────────────────────────────
+function renderStats(){
+  const all=state.tasks;
+  const s1=all.filter(t=>t.done&&t.person==='p1').length; // person at time of completion is recorded differently
+  // Actually let's count by who last completed (altTurn flips after done, so last completer was the one before flip)
+  // Better: count completions stored in doneBy
+  // Count actual completions from doneHistory
+  function countDone(p){
+    return all.reduce((n,t)=>{
+      if(t.doneHistory)return n+Object.values(t.doneHistory).filter(v=>v===p).length;
+      if(t.done&&t.person===p&&!t.alternating)return n+1;
+      return n;
+    },0);
+  }
+  const total1=countDone('p1');
+  const total2=countDone('p2');
+  document.getElementById('stat-total1').textContent=total1;
+  document.getElementById('stat-total2').textContent=total2;
+  const mx=Math.max(total1,total2,1);
+  document.getElementById('sb1').style.width=(total1/mx*100)+'%';
+  document.getElementById('sb2').style.width=(total2/mx*100)+'%';
+  document.getElementById('sv1').textContent=total1;
+  document.getElementById('sv2').textContent=total2;
+  const wt=all.filter(t=>taskInWeek(t,weekOffset));
+  const w1=wt.filter(t=>isDone(t,weekOffset)&&(t.doneBy==='p1'||(t.done&&t.person==='p1'))).length;
+  const w2=wt.filter(t=>isDone(t,weekOffset)&&(t.doneBy==='p2'||(t.done&&t.person==='p2'))).length;
+  const wmx=Math.max(w1,w2,1);
+  document.getElementById('sbw1').style.width=(w1/wmx*100)+'%';
+  document.getElementById('sbw2').style.width=(w2/wmx*100)+'%';
+  document.getElementById('svw1').textContent=w1;
+  document.getElementById('svw2').textContent=w2;
+  // Alt tasks — who's next
+  const altTasks=all.filter(t=>t.alternating);
+  document.getElementById('alt-tasks-stat').innerHTML=altTasks.length
+    ?altTasks.map(t=>`<div class="crow2">
+        <span>${emoji(t.cat)} ${t.name}</span>
+        <span style="font-size:12px;font-weight:500;color:${t.altTurn==='p1'?'var(--accent1)':'var(--accent2)'}">
+          ${t.altTurn==='p1'?state.p1:state.p2} 🔄
+        </span>
+      </div>`).join('')
+    :`<div style="font-size:12px;color:var(--muted);padding:.5rem 0">Žádné střídané úkoly</div>`;
+  // Cat breakdown
+  document.getElementById('cat-breakdown').innerHTML=getCats().map(cat=>{
+    const ct=all.filter(t=>t.cat===cat.id);
+    const c1=ct.filter(t=>t.person==='p1').length,c2=ct.filter(t=>t.person==='p2').length;
+    if(!c1&&!c2)return'';
+    return `<div class="crow2"><span>${cat.emoji} ${cat.name}</span><div class="cpills">
+      ${c1?`<span class="cpill p1">${state.p1}: ${c1}</span>`:''}
+      ${c2?`<span class="cpill p2">${state.p2}: ${c2}</span>`:''}
+    </div></div>`;
+  }).join('');
+}
+
+// ── ICS EXPORT ───────────────────────────────────────────────────
+function exportICS(){
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//doma.app//CS','CALSCALE:GREGORIAN'];
+  const now=new Date();
+  // Export next 4 weeks of tasks
+  for(let w=0;w<4;w++){
+    const dates=getWeekDates(w);
+    dates.forEach((d,di)=>{
+      const tasks=state.tasks.filter(t=>taskInWeek(t,w)&&taskOnDate(t,d));
+      tasks.forEach(t=>{
+        const curP=t.alternating?t.altTurn:t.person;
+        const pName=curP==='p1'?state.p1:state.p2;
+        const dtStr=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+        const uid=`task-${t.id}-${dtStr}@doma`;
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:${uid}`);
+        lines.push(`DTSTART;VALUE=DATE:${dtStr}`);
+        lines.push(`SUMMARY:${t.name} (${pName})`);
+        lines.push(`DESCRIPTION:Kategorie: ${catName(t.cat)}\\nOpakování: ${FREQ_LABELS[t.freq]}${t.alternating?'\\nStřídání: '+pName:''}`);
+        lines.push(`DTSTAMP:${formatICSDate(now)}`);
+        lines.push('END:VEVENT');
+      });
+    });
+  }
+  lines.push('END:VCALENDAR');
+  const blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='domacnost.ics';a.click();
+  URL.revokeObjectURL(url);
+}
+function pad(n){return n<10?'0'+n:n;}
+function formatICSDate(d){
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'Z';
+}
+
+// ── RESHUFFLE ────────────────────────────────────────────────────
+function openReshuffle(){
+  reshMap={};
+  const elig=state.tasks.filter(t=>!t.alternating&&t.freq!=='none'&&taskInWeek(t,weekOffset)&&!isDone(t,weekOffset));
+  elig.forEach(t=>reshMap[t.id]=Math.random()<.5?'p1':'p2');
+  const changes=elig.filter(t=>reshMap[t.id]!==t.person);
+  document.getElementById('rprev').innerHTML=changes.length
+    ?changes.map(t=>`<div class="rrow"><span>${emoji(t.cat)} ${t.name}</span><span class="rarr">${t.person==='p1'?state.p1:state.p2} → ${reshMap[t.id]==='p1'?state.p1:state.p2}</span></div>`).join('')
+    :`<p style="font-size:13px;color:var(--muted);text-align:center;padding:.4rem">Shoda! Úkoly zůstanou stejné.</p>`;
+  document.getElementById('reshuffle-overlay').classList.add('open');
+}
+function confirmReshuffle(){
+  Object.entries(reshMap).forEach(([id,p])=>{const t=state.tasks.find(x=>x.id===id);if(t)t.person=p;});
+  save();closeModal('reshuffle-overlay');render();
+}
+
+// ── ADD TASK ─────────────────────────────────────────────────────
+function toggleAlt(){
+  altMode=!altMode;
+  document.getElementById('alt-toggle').classList.toggle('on',altMode);
+  document.getElementById('person-section').style.display=altMode?'none':'block';
+}
+function populateCatSel(){document.getElementById('task-cat').innerHTML=getCats().map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');}
+function populateDaySel(sel=null){
+  const today=todayIdx(),dates=getWeekDates(weekOffset);
+  document.getElementById('task-day').innerHTML=dates.map((d,i)=>
+    `<option value="${i}"${i===(sel??today)?'selected':''}>${DAYS[i]} ${d.getDate()}.${d.getMonth()+1}.</option>`
+  ).join('');
+  if(addDayOvr!==null)document.getElementById('task-day').value=addDayOvr;
+}
+function populateTmpls(){
+  document.getElementById('tgrid').innerHTML=TEMPLATES.slice(0,6).map(tmpl=>
+    `<button class="tbtn" onclick="applyTmpl('${tmpl.name}','${tmpl.cat}')">${tmpl.e} ${tmpl.name}</button>`
+  ).join('');
+}
+function applyTmpl(name,catId){
+  document.getElementById('task-name').value=name;
+  const s=document.getElementById('task-cat');
+  if([...s.options].find(o=>o.value===catId))s.value=catId;
+}
+function openAddModal(){
+  addDayOvr=null;selPers=null;altMode=false;
+  document.getElementById('task-name').value='';
+  document.getElementById('task-freq').value='weekly';
+  document.getElementById('alt-toggle').classList.remove('on');
+  document.getElementById('person-section').style.display='block';
+  populateCatSel();populateDaySel();populateTmpls();updatePtBtns();
+  document.getElementById('add-overlay').classList.add('open');
+}
+function openAddModalDay(di){openAddModal();addDayOvr=di;document.getElementById('task-day').value=di;}
+function selPerson(p){selPers=p==='random'?(Math.random()<.5?'p1':'p2'):p;updatePtBtns();}
+function updatePtBtns(){
+  document.getElementById('pt-p1').className='ptb'+(selPers==='p1'?' s1':'');
+  document.getElementById('pt-p2').className='ptb'+(selPers==='p2'?' s2':'');
+}
+function addTask(){
+  const name=document.getElementById('task-name').value.trim();
+  if(!name){document.getElementById('task-name').focus();return;}
+  const freq=document.getElementById('task-freq').value;
+  const dayOfWeek=parseInt(document.getElementById('task-day').value);
+  const startDate=localDateStr(new Date());
+  let person=selPers;
+  if(altMode){person='p1';} // first turn goes to p1
+  else if(!person){
+    const b=document.getElementById('pt-p1');b.style.borderColor='var(--danger)';
+    setTimeout(()=>b.style.borderColor='',1200);return;
+  }
+  // For monthly tasks, use the date's day-of-month
+  const dates=getWeekDates(weekOffset);
+  const monthDay=freq==='monthly'?dates[dayOfWeek].getDate():undefined;
+  state.tasks.push({
+    id:Date.now()+'',name,
+    cat:document.getElementById('task-cat').value,
+    freq,dayOfWeek,weekOffset,
+    done:false,doneWeek:null,
+    person,
+    alternating:altMode,
+    altTurn:altMode?'p1':person,
+    startDate,
+    ...(monthDay?{monthDay}:{})
+  });
+  save();closeModal('add-overlay');render();
+}
+
+// ── DETAIL ───────────────────────────────────────────────────────
+function openDetail(id,dateOverride){
+  const t=state.tasks.find(x=>x.id===id);if(!t)return;
+  detailId=id;
+  // store detailDate in module scope so toggleDone can use the exact instance date
+  const dates2=getWeekDates(weekOffset);
+  if(dateOverride){
+    detailDate=dateOverride;
+  } else {
+    detailDate=null;for(let i=0;i<7;i++){if(taskOnDate(t,dates2[i])){detailDate=dates2[i];break;}}
+  }
+  const done=isDone(t,weekOffset,detailDate);
+  const curP=t.alternating?t.altTurn:t.person;
+  document.getElementById('delete-confirm').style.display='none';
+  document.getElementById('detail-title').textContent=t.name;
+  const freqStr=FREQ_LABELS[t.freq]||t.freq;
+  document.getElementById('detail-info').innerHTML=`
+    <strong>Kategorie:</strong> ${emoji(t.cat)} ${catName(t.cat)}<br>
+    <strong>Opakování:</strong> ${freqStr}<br>
+    <strong>Přiřazeno:</strong> ${curP==='p1'?state.p1:state.p2}${t.alternating?' 🔄':''}<br>
+    ${t.alternating?`<strong>Další na řadě po splnění:</strong> ${curP==='p1'?state.p2:state.p1}<br>`:''}
+    <strong>Stav:</strong> ${done?'✅ Splněno':'⏳ Čeká'}
+    ${(()=>{
+      if(!done)return '';
+      const k=detailDate?dateKey(detailDate):('week:'+weekOffset);
+      const doer=t.doneHistory&&t.doneHistory[k];
+      const assignee=t.alternating?(t.altTurn==='p1'?state.p2:state.p1):(t.person==='p1'?state.p1:state.p2);
+      if(doer){
+        const doerName=doer==='p1'?state.p1:state.p2;
+        const wasOverride=(t.alternating&&doer!==(t.altTurn==='p1'?state.p2:state.p1))||(!t.alternating);
+        return '<br><strong>Splnil/a:</strong> '+doerName+(wasOverride&&doer!==assignee?' 🔀':'');
+      }
+      return '';
+    })()}
+    ${isOverdue(t)?'<br><strong style="color:var(--danger)">⚠️ Přeskočeno</strong>':''}
+  `;
+  // build day picker — hide for daily/altday tasks (they appear on multiple days by formula)
+  const daySection=document.getElementById('detail-day-section');
+  const picker=document.getElementById('detail-day-picker');
+  if(t.freq==='daily'){
+    daySection.style.display='none';
+  } else {
+    daySection.style.display='block';
+    const activeDayIdx=detailDate?(detailDate.getDay()===0?6:detailDate.getDay()-1):t.dayOfWeek;
+    picker.innerHTML=DAYS.map((d,i)=>`
+      <button class="day-pick-btn${activeDayIdx===i?' active':''}"
+        onclick="changeDetailDay(${i})">${d}</button>`
+    ).join('');
+  }
+  const btn=document.getElementById('detail-done-btn');
+  btn.textContent=done?'↩ Označit jako nesplněno':'✓ Označit jako splněno';
+  btn.style.background=done?'rgba(255,255,255,.08)':'linear-gradient(135deg,var(--accent1),#5a9fd4)';
+  btn.style.color=done?'var(--muted)':'#fff';
+
+  // doer selector — show when task not yet done
+  const overrideSection=document.getElementById('detail-override-section');
+  const ob1=document.getElementById('override-p1-btn');
+  const ob2=document.getElementById('override-p2-btn');
+  if(!done){
+    overrideSection.style.display='block';
+    const curP=t.alternating?t.altTurn:t.person;
+    // pre-select the assigned person
+    selectedDoer=curP;
+    ob1.textContent=state.p1;
+    ob2.textContent=state.p2;
+    _refreshDoerBtns(curP);
+  } else {
+    overrideSection.style.display='none';
+    selectedDoer=null;
+  }
+
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function changeDetailDay(newDayIdx){
+  const t=state.tasks.find(x=>x.id===detailId);if(!t)return;
+  // moveTaskToDay handles the per-occurrence override logic
+  moveTaskToDay(detailId, newDayIdx, detailDate);
+  // update picker active state
+  document.querySelectorAll('.day-pick-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active',i===newDayIdx);
+  });
+  render();
+}
+function toggleDone(){
+  const t=state.tasks.find(x=>x.id===detailId);if(!t)return;
+  // use detailDate stored when the modal was opened — this is the exact instance the user tapped
+  const taskDate=detailDate;
+  if(t.alternating){
+    if(isDone(t,weekOffset,taskDate))uncompleteAltTask(t,taskDate);
+    else completeAltTask(t,taskDate,selectedDoer||t.altTurn);
+  } else {
+    if(t.freq==='none')t.done=!t.done;
+    else if(t.freq==='altday'||t.freq==='monthly'){
+      if(!t.doneDates)t.doneDates=[];
+      const k=taskDate?dateKey(taskDate):null;
+      if(k){
+        if(t.doneDates.includes(k))t.doneDates=t.doneDates.filter(d=>d!==k);
+        else t.doneDates.push(k);
+      }
+    } else {
+      t.done=!isDone(t,weekOffset);t.doneWeek=t.done?weekOffset:null;
+    }
+    save();
+  }
+  closeModal('detail-overlay');render();
+}
+function _refreshDoerBtns(selected){
+  const ob1=document.getElementById('override-p1-btn');
+  const ob2=document.getElementById('override-p2-btn');
+  if(!ob1||!ob2)return;
+  ob1.style.background=selected==='p1'?'rgba(126,184,247,.25)':'var(--surface)';
+  ob1.style.borderColor=selected==='p1'?'var(--accent1)':'var(--border)';
+  ob1.style.color=selected==='p1'?'var(--accent1)':'var(--muted)';
+  ob1.style.fontWeight=selected==='p1'?'500':'400';
+  ob2.style.background=selected==='p2'?'rgba(240,120,120,.25)':'var(--surface)';
+  ob2.style.borderColor=selected==='p2'?'var(--accent2)':'var(--border)';
+  ob2.style.color=selected==='p2'?'var(--accent2)':'var(--muted)';
+  ob2.style.fontWeight=selected==='p2'?'500':'400';
+}
+function selectDoer(person){
+  selectedDoer=person;
+  _refreshDoerBtns(person);
+}
+
+// ── UNDO ─────────────────────────────────────────────────────────
+const undoStack=[];
+function pushUndo(label, fn){
+  undoStack.push({label,fn});
+  if(undoStack.length>20)undoStack.shift();
+  const btn=document.getElementById('undo-btn');
+  if(btn){btn.style.display='';btn.textContent='↩ '+label;}
+}
+function undo(){
+  const item=undoStack.pop();
+  if(!item)return;
+  item.fn();
+  const btn=document.getElementById('undo-btn');
+  if(btn){
+    if(undoStack.length){btn.textContent='↩ '+undoStack[undoStack.length-1].label;}
+    else btn.style.display='none';
+  }
+}
+
+// ── DELETE ────────────────────────────────────────────────────────
+function showDeleteConfirm(){
+  const t=state.tasks.find(x=>x.id===detailId);
+  if(!t)return;
+  const lbl=document.getElementById('delete-confirm-label');
+  const thisBtn=document.getElementById('del-this-btn');
+  const allBtn=document.getElementById('del-all-btn');
+  if(t.freq==='none'){
+    lbl.textContent='Smazat tento úkol?';
+    thisBtn.textContent='Smazat';
+    allBtn.style.display='none';
+  } else {
+    lbl.textContent='Smazat jen tento výskyt, nebo celý opakující se úkol?';
+    thisBtn.textContent='Jen tento výskyt';
+    allBtn.textContent='Všechny výskyty (celý úkol)';
+    allBtn.style.display='';
+  }
+  document.getElementById('delete-confirm').style.display='block';
+}
+
+function confirmDeleteOccurrence(){
+  const t=state.tasks.find(x=>x.id===detailId);
+  if(!t)return;
+  if(t.freq==='none'){
+    // one-off: really delete
+    const snapshot=JSON.stringify(state.tasks);
+    state.tasks=state.tasks.filter(x=>x.id!==detailId);
+    save();closeModal('detail-overlay');render();
+    pushUndo('Smazání úkolu',()=>{state.tasks=JSON.parse(snapshot);save();render();});
+  } else {
+    // recurring: skip this date
+    const dk=detailDate?dateKey(detailDate):null;
+    if(dk){
+      if(!t.dateSkips)t.dateSkips=[];
+      if(!t.dateSkips.includes(dk))t.dateSkips.push(dk);
+      save();closeModal('detail-overlay');render();
+      pushUndo('Smazání výskytu',()=>{
+        t.dateSkips=t.dateSkips.filter(d=>d!==dk);
+        save();render();
+      });
+    }
+  }
+}
+
+function confirmDeleteAll(){
+  const snapshot=JSON.stringify(state.tasks);
+  state.tasks=state.tasks.filter(t=>t.id!==detailId);
+  save();closeModal('detail-overlay');render();
+  pushUndo('Smazání úkolu',()=>{state.tasks=JSON.parse(snapshot);save();render();});
+}
+
+// ── SHOPPING LIST (shared via window.storage) ────────────────────
+let shopPollInterval=null;
+
+async function initShop(){
+  await loadShopItems();
+  if(shopPollInterval)clearInterval(shopPollInterval);
+  shopPollInterval=setInterval(loadShopItems,8000);
+}
+
+async function loadShopItems(){
+  try{
+    const snap=await SHOP_DOC.get();
+    shopItems=snap.exists&&snap.data().items?snap.data().items:[];
+    renderShop();
+    setSyncStatus(true);
+  }catch(e){
+    if(!shopItems.length){
+      try{const local=localStorage.getItem('shop-local');if(local)shopItems=JSON.parse(local);}catch(_){}
+    }
+    renderShop();
+    setSyncStatus(false);
+  }
+}
+
+async function saveShopItems(){
+  localStorage.setItem('shop-local',JSON.stringify(shopItems));
+  try{
+    await SHOP_DOC.set({items:shopItems});
+    setSyncStatus(true);
+  }catch(e){setSyncStatus(false);}
+}
+
+function setSyncStatus(online){
+  const dot=document.getElementById('sync-dot');
+  const lbl=document.getElementById('sync-label');
+  if(dot&&lbl){
+    dot.className='shop-sync-dot'+(online?' online':'');
+    lbl.textContent=online?'synchronizováno':'offline (lokální)';
+  }
+}
+
+function renderShop(){
+  const el=document.getElementById('shop-list');if(!el)return;
+  if(!shopItems.length){
+    el.innerHTML=`<div class="empty"><div class="big">🛒</div><p>Seznam je prázdný.<br>Přidej první položku výše.</p></div>`;
+    return;
+  }
+  const unchecked=shopItems.filter(i=>!i.checked);
+  const checked=shopItems.filter(i=>i.checked);
+  let html='';
+  if(unchecked.length)html+=unchecked.map(itemHTML).join('');
+  if(checked.length){
+    html+=`<div class="stitle" style="margin-top:.75rem">Odškrtnuté</div>`;
+    html+=checked.map(itemHTML).join('');
+  }
+  el.innerHTML=html;
+  // update badge
+  const badge=document.getElementById('shop-badge');
+  if(badge){badge.style.display=unchecked.length?'flex':'none';badge.textContent=unchecked.length>9?'9+':unchecked.length;}
+}
+
+function itemHTML(item){
+  const who=item.addedBy==='p1'?state.p1:state.p2;
+  return `<div class="shop-item${item.checked?' checked':''}" onclick="toggleShopItem('${item.id}')">
+    <div class="shop-item-check">${item.checked?'✓':''}</div>
+    <span class="shop-item-name">${item.name}</span>
+    <span class="shop-item-who ${item.addedBy}">${who}</span>
+    <button class="shop-del-btn" onclick="event.stopPropagation();deleteShopItem('${item.id}')">×</button>
+  </div>`;
+}
+
+function addShopItem(){
+  const inp=document.getElementById('shop-input');
+  const name=inp.value.trim();if(!name)return;
+  shopItems.unshift({id:Date.now()+'',name,checked:false,addedBy:'p1',ts:Date.now()});
+  inp.value='';
+  saveShopItems();renderShop();
+}
+
+function toggleShopItem(id){
+  const item=shopItems.find(i=>i.id===id);if(!item)return;
+  item.checked=!item.checked;
+  saveShopItems();renderShop();
+}
+
+function deleteShopItem(id){
+  shopItems=shopItems.filter(i=>i.id!==id);
+  saveShopItems();renderShop();
+}
+
+function clearChecked(){
+  shopItems=shopItems.filter(i=>!i.checked);
+  saveShopItems();renderShop();
+}
+
+function clearAll(){
+  // inline confirm
+  const el=document.getElementById('shop-list');
+  const existing=document.getElementById('shop-clear-confirm');
+  if(existing){existing.remove();return;}
+  const div=document.createElement('div');
+  div.id='shop-clear-confirm';
+  div.style.cssText='background:var(--ds);border:1px solid rgba(240,128,128,.3);border-radius:12px;padding:.75rem;margin-bottom:.75rem';
+  div.innerHTML=`<p style="font-size:13px;color:var(--danger);margin-bottom:.6rem">Vyprázdnit celý seznam?</p>
+    <div style="display:flex;gap:7px">
+      <button class="bcan" style="flex:1;padding:9px;font-size:12px" onclick="document.getElementById('shop-clear-confirm').remove()">Ne</button>
+      <button style="flex:1;padding:9px;border-radius:10px;border:none;background:var(--danger);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer" onclick="shopItems=[];saveShopItems();renderShop();document.getElementById('shop-clear-confirm').remove()">Ano, vyprázdnit</button>
+    </div>`;
+  el.parentNode.insertBefore(div,el);
+}
+
+// ── CATS ─────────────────────────────────────────────────────────
+function renderCats(){
+  document.getElementById('cats-list').innerHTML=getCats().map(cat=>{
+    const n=state.tasks.filter(t=>t.cat===cat.id).length;
+    return `<div class="catcard">
+      <div class="caticon">${cat.emoji}</div>
+      <div class="catinfo">
+        <div class="catnm">${cat.name}${cat.builtin?'<span class="cbb">výchozí</span>':''}</div>
+        <div class="catct">${n} úkol${n===1?'':n<=4?'y':'ů'}</div>
+      </div>
+      <div class="catacts">
+        <button class="caa" onclick="openEditCat('${cat.id}')">✏️</button>
+        ${!cat.builtin?`<button class="caa danger" onclick="deleteCat('${cat.id}')">🗑</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function buildEp(id,inputId){
+  document.getElementById(id).innerHTML=EMOJIS.map(e=>
+    `<button class="eo${selEmoji===e?' sel':''}" onclick="pickEmoji('${e}','${id}','${inputId}')">${e}</button>`
+  ).join('');
+}
+function pickEmoji(e,cid,iid){selEmoji=e;document.getElementById(iid).value='';buildEp(cid,iid);}
+function openNewCatModal(){
+  selEmoji='📦';document.getElementById('newcat-name').value='';document.getElementById('newcat-emoji-custom').value='';
+  buildEp('epick','newcat-emoji-custom');document.getElementById('newcat-overlay').classList.add('open');
+}
+function saveNewCat(){
+  const name=document.getElementById('newcat-name').value.trim();
+  if(!name){document.getElementById('newcat-name').focus();return;}
+  const custom=document.getElementById('newcat-emoji-custom').value.trim();
+  state.cats.push({id:'cat_'+Date.now(),name,emoji:custom||selEmoji||'📦',builtin:false});
+  save();closeModal('newcat-overlay');renderCats();
+}
+function openEditCat(id){
+  const cat=getCatById(id);if(!cat)return;
+  editCatId=id;selEmoji=cat.emoji;
+  document.getElementById('editcat-name').value=cat.name;document.getElementById('editcat-emoji-custom').value='';
+  buildEp('epick2','editcat-emoji-custom');document.getElementById('editcat-overlay').classList.add('open');
+}
+function saveEditCat(){
+  const cat=getCatById(editCatId);if(!cat)return;
+  const name=document.getElementById('editcat-name').value.trim();
+  if(!name){document.getElementById('editcat-name').focus();return;}
+  const custom=document.getElementById('editcat-emoji-custom').value.trim();
+  cat.name=name;cat.emoji=custom||selEmoji||cat.emoji;
+  save();closeModal('editcat-overlay');renderCats();render();
+}
+function deleteCat(id){
+  const cat=getCatById(id);if(!cat)return;
+  const n=state.tasks.filter(t=>t.cat===id).length;
+  const existing=document.getElementById('catdel-confirm');if(existing)existing.remove();
+  const cards=document.querySelectorAll('.catcard');
+  let targetCard=null;
+  cards.forEach(card=>{if(card.innerHTML.includes(`openEditCat('${id}')`))targetCard=card;});
+  if(!targetCard)return;
+  const div=document.createElement('div');
+  div.id='catdel-confirm';
+  div.style.cssText='background:var(--ds);border:1px solid rgba(240,128,128,.3);border-radius:11px;padding:.65rem;margin-top:6px';
+  div.innerHTML=`<p style="font-size:12px;color:var(--danger);margin-bottom:.5rem">Smazat "${cat.name}"?${n?` Smaže se i ${n} úkol${n===1?'':n<=4?'y':'ů'}.`:''}</p>
+    <div style="display:flex;gap:6px">
+      <button class="bcan" style="flex:1;padding:7px;font-size:12px" onclick="document.getElementById('catdel-confirm').remove()">Ne</button>
+      <button style="flex:1;padding:7px;border-radius:9px;border:none;background:var(--danger);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer" onclick="execDeleteCat('${id}')">Smazat</button>
+    </div>`;
+  targetCard.after(div);
+}
+function execDeleteCat(id){
+  state.tasks=state.tasks.filter(t=>t.cat!==id);
+  state.cats=state.cats.filter(c=>c.id!==id);
+  save();renderCats();render();
+}
+
+// ── NAV ──────────────────────────────────────────────────────────
+function switchView(view,el){
+  curView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('week-nav').style.display=view==='calendar'?'block':'none';
+  document.getElementById('main-fab').style.display=(view==='cats'||view==='shop')?'none':'flex';
+  if(view==='calendar')renderCalendar();
+  if(view==='stats')renderStats();
+  if(view==='cats')renderCats();
+  if(view==='shop')initShop();
+}
+function changeWeek(dir){weekOffset+=dir;save();render();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeOnOverlay(e,id){if(e.target.id===id)closeModal(id);}
+
+// swipe calendar
+let swX=null;
+document.getElementById('view-calendar').addEventListener('touchstart',e=>{swX=e.touches[0].clientX;},{passive:true});
+document.getElementById('view-calendar').addEventListener('touchend',e=>{
+  if(swX===null)return;const dx=e.changedTouches[0].clientX-swX;
+  if(Math.abs(dx)>55)changeWeek(dx<0?1:-1);swX=null;
+},{passive:true});
+
+// ── INIT ─────────────────────────────────────────────────────────
+// Show local state immediately (fast load), then sync with Firestore
+updateNames();
+if(state.p1!=='Já')closeModal('setup-overlay');
+render();
+
+// Real-time Firestore listener — updates app whenever anyone saves
+DOC.onSnapshot(snap=>{
+  if(!snap.exists)return;
+  const remote=snap.data();
+  if(!remote)return;
+  // Merge: only update if remote is newer (has more tasks or different data)
+  // Simple strategy: always take remote, but keep local weekOffset
+  const localOffset=weekOffset;
+  state=remote;
+  if(!state.cats)state.cats=DEFAULT_CATS;
+  state.tasks.forEach(t=>{
+    if(!state.cats.find(c=>c.id===t.cat)){
+      const bn=state.cats.find(c=>c.name===t.cat);
+      t.cat=bn?bn.id:'ostatni';
+    }
+    if(!t.altTurn)t.altTurn=t.person||'p1';
+  });
+  weekOffset=localOffset;
+  localStorage.setItem('doma-v3',JSON.stringify(state));
+  _firestoreReady=true;
+  setSyncDot('ok');
+  updateNames();
+  if(state.p1!=='Já')closeModal('setup-overlay');
+  render();
+},err=>{
+  setSyncDot('error');
+  console.warn('Firestore offline, using local data');
+});
+
+// Real-time listener for shopping list
+SHOP_DOC.onSnapshot(snap=>{
+  if(!snap.exists)return;
+  const data=snap.data();
+  if(data&&data.items){
+    shopItems=data.items;
+    localStorage.setItem('shop-local',JSON.stringify(shopItems));
+    if(curView==='shop')renderShop();
+    // update badge
+    const unchecked=shopItems.filter(i=>!i.checked).length;
+    const badge=document.getElementById('shop-badge');
+    if(badge){badge.style.display=unchecked?'flex':'none';badge.textContent=unchecked>9?'9+':unchecked;}
+  }
+});
+</script>
+</body>
+</html>
